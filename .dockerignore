@@ -1,0 +1,22 @@
+# Git
+.git
+
+# Node
+**/node_modules
+
+# Logs
+**/*.log
+
+# Env
+**/.env
+**/.env.*
+
+# Builds
+frontend/dist
+frontend/build
+backend/public
+
+# Misc
+.vscode
+.idea
+archive

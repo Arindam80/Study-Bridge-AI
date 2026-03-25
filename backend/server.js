@@ -1,5 +1,7 @@
 const express = require('express');
 const mongoose = require('mongoose');
+const path = require('path');
+const fs = require('fs');
 const cookieParser = require('cookie-parser');
 const cors = require('cors');
 const helmet = require('helmet');
@@ -85,6 +87,24 @@ app.get('/health', (req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/ai', aiRoutes);
 app.use('/api/history', historyRoutes);
+
+// Serve frontend (single-deploy mode)
+// In production, the Docker build copies the Vite build output into backend/public.
+const publicDir = path.join(__dirname, 'public');
+const indexHtmlPath = path.join(publicDir, 'index.html');
+
+if (fs.existsSync(indexHtmlPath)) {
+  app.use(express.static(publicDir));
+
+  // SPA fallback (React Router)
+  app.get('*', (req, res, next) => {
+    if (req.path.startsWith('/api') || req.path === '/health') {
+      return next();
+    }
+
+    return res.sendFile(indexHtmlPath);
+  });
+}
 
 // 404 handler
 app.use((req, res) => {

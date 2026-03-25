@@ -324,6 +324,79 @@ npm run dev
 
 ---
 
+## 11) Deploy on Fly.io (frontend + backend together)
+
+This repo is set up for the recommended Fly deployment style: **one app** where Express serves both the API and the built React frontend on the **same domain**.
+
+Why this matters: authentication uses an **httpOnly cookie** with `sameSite: strict`, which works best when frontend + backend are on the same site.
+
+### 11.1 Prereqs
+
+- A Fly.io account
+- A MongoDB Atlas (free M0) connection string (recommended)
+
+### 11.2 Install Fly CLI (Windows PowerShell)
+
+```
+iwr https://fly.io/install.ps1 -useb | iex
+flyctl auth login
+```
+
+### 11.3 Launch the app
+
+From the project root (where `Dockerfile` is):
+
+```
+flyctl launch
+```
+
+Notes:
+
+- Choose an app name (example: `studybridge-ai-yourname`)
+- Fly will create a `fly.toml` for you
+- Don’t add Postgres/Redis (you’re using MongoDB)
+
+### 11.4 Set required secrets
+
+Fly expects your server to listen on `8080`, so set `PORT=8080`.
+
+Replace the values below with your real credentials:
+
+Windows PowerShell version:
+
+```
+flyctl secrets set `
+    NODE_ENV=production `
+    PORT=8080 `
+    MONGODB_URI="mongodb+srv://..." `
+    JWT_SECRET="change-me-min-32-chars" `
+    FRONTEND_URL="https://YOUR_APP_NAME.fly.dev" `
+    EMAIL_HOST="smtp.gmail.com" `
+    EMAIL_PORT="587" `
+    EMAIL_USER="your-email@gmail.com" `
+    EMAIL_PASSWORD="your-gmail-app-password" `
+    EMAIL_FROM="StudyBridge AI <noreply@studybridge.com>" `
+    AI_PROVIDER="gemini" `
+    GEMINI_API_KEY="AIza..."
+```
+
+### 11.5 Deploy
+
+```
+flyctl deploy --remote-only
+flyctl open
+```
+
+### 11.6 Useful commands
+
+```
+flyctl status
+flyctl logs
+flyctl secrets list
+```
+
+---
+
 ## 10) Interview talking points (what to emphasize)
 
 ### Security decisions
