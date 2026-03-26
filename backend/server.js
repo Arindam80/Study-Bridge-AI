@@ -22,6 +22,9 @@ const historyRoutes = require('./routes/history');
 // Initialize Express
 const app = express();
 
+// Trust the first proxy (Render / reverse proxies) so req.ip and rate-limit work correctly.
+app.set('trust proxy', 1);
+
 // Connect to database
 connectDB();
 
