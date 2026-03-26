@@ -397,6 +397,60 @@ flyctl secrets list
 
 ---
 
+## 12) Deploy on Render (frontend + backend together)
+
+Render is a good **free** option for this project when you want **no payment method**.
+
+This repo already supports a single-service deploy: the root `Dockerfile` builds the Vite frontend and copies it into `backend/public`, then Express serves both the SPA and the API on the **same origin**.
+
+### 12.1 Create a MongoDB Atlas database (free)
+
+- Create a free MongoDB Atlas cluster (M0)
+- Create a DB user + allowlist Render egress (or temporarily allow `0.0.0.0/0` for testing)
+- Copy the connection string for `MONGODB_URI`
+
+### 12.2 Create the Render web service
+
+1. Render Dashboard → **New** → **Web Service**
+2. Connect your GitHub repo
+3. For **Environment**, select **Docker**
+4. Root directory: project root (same folder as `Dockerfile`)
+
+### 12.3 Set environment variables on Render
+
+Set these in Render → your service → **Environment**:
+
+- `MONGODB_URI` (required)
+- `JWT_SECRET` (required; generate a new long random secret)
+- `JWT_EXPIRE` = `7d`
+- `JWT_COOKIE_EXPIRE` = `7`
+- `GEMINI_API_KEY` (optional; required for real Gemini responses)
+- `EMAIL_HOST` = `smtp.gmail.com`
+- `EMAIL_PORT` = `587`
+- `EMAIL_USER` (required for OTP emails)
+- `EMAIL_PASSWORD` (required for OTP emails; use a Gmail App Password)
+- `EMAIL_FROM`
+
+Email note (important): some hosts may block/slow SMTP. If signup “hangs” or returns `500`, switch to an API-based email provider.
+
+- Option A (SMTP / Gmail): keep the `EMAIL_*` vars above.
+- Option B (Recommended on Render): use Resend
+    - `EMAIL_PROVIDER` = `resend`
+    - `RESEND_API_KEY` = your Resend API key
+
+Notes:
+
+- Render sets `PORT` automatically; the backend reads `process.env.PORT`.
+- You do **not** need `VITE_API_URL` on Render for the “together” deploy — the frontend uses same-origin `/api`.
+
+### 12.4 Deploy + verify
+
+- Trigger a deploy (or let auto-deploy run on push)
+- Verify backend: `https://<your-service>.onrender.com/health`
+- Open the app: `https://<your-service>.onrender.com`
+
+---
+
 ## 10) Interview talking points (what to emphasize)
 
 ### Security decisions
